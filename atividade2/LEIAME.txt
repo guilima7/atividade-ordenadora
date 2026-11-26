@@ -1,0 +1,69 @@
+ORDENACAO DISTRIBUIDA - PPD Atividade 2 (2o sem/2026)
+=====================================================
+
+Estrutura
+---------
+src/comum     -> classes usadas pelos DOIS lados (Comunicado, Parceiro, mensagens, Teclado)
+src/servidor  -> SERVIDOR: o que sobrou da atividade 1 (MergeSort, Coordenadora, Threads)
+                 + Servidor (main), AceitadoraDeConexao, SupervisoraDeConexao
+src/cliente   -> CLIENTE: parte movida da atividade 1 (Console, GeradorVetor)
+                 + Cliente (main), ConversaComServidor, Distribuidora, threads remotas
+
+O MESMO projeto vai nos 3 notebooks (assim as classes de mensagem sao identicas).
+
+Compilar (na pasta do projeto, em cada notebook)
+------------------------------------------------
+    javac -encoding UTF-8 -d out src/comum/*.java src/servidor/*.java src/cliente/*.java
+
+Windows (cmd ou PowerShell):
+    javac -encoding UTF-8 -d out src\comum\*.java src\servidor\*.java src\cliente\*.java
+
+Rodar o SERVIDOR (em cada um dos 3 notebooks)
+---------------------------------------------
+    java -cp out servidor.Servidor 3001
+
+Para encerrar: digite DESATIVAR
+
+Descobrir o IP de cada notebook: ipconfig (Windows) / ip a (Linux) / ifconfig (Mac).
+Todos precisam estar na MESMA rede, e o firewall precisa liberar o java na porta 3001
+(no Windows, aceitar o aviso "Permitir acesso" na primeira execucao).
+
+Rodar o CLIENTE (em qualquer um dos notebooks, num terminal separado)
+---------------------------------------------------------------------
+    java -cp out cliente.Cliente IP1:3001 IP2:3001 IP3:3001
+
+Exemplo:
+    java -cp out cliente.Cliente 192.168.0.10:3001 192.168.0.11:3001 192.168.0.12:3001
+
+Teste local (tudo numa maquina so): 3 terminais com
+    java -cp out servidor.Servidor 3001   (3002, 3003)
+e depois
+    java -cp out cliente.Cliente localhost:3001 localhost:3002 localhost:3003
+
+Simular maquinas com poder diferente localmente:
+    java -XX:ActiveProcessorCount=2 -cp out servidor.Servidor 3001
+
+Protocolo (todas as mensagens herdam de Comunicado)
+---------------------------------------------------
+CLIENTE -> SERVIDOR               SERVIDOR -> CLIENTE
+PedidoDeCapacidade            ->  Capacidade (n. de processadores)
+PedidoDeOrdenacao(vetor)      ->  OrdenacaoPronta
+PedidoDeMergeamento(v1, v2)   ->  MergeamentoPronto
+PedidoDeResultado             ->  Resultado(vetor)
+PedidoParaSair                ->  (servidor fecha a conexao e atende o proximo cliente)
+
+Fluxo do CLIENTE
+----------------
+1. Pergunta tamanho e se digita/gera aleatorio (parte movida da atividade 1).
+2. Conecta em todos os servidores e pergunta a capacidade de cada um.
+3. Divide o vetor PROPORCIONALMENTE aos processadores de cada servidor.
+4. Uma ThreadOrdenadoraRemota por servidor (start em todas, join em todas).
+5. Rodadas de ThreadMisturadoraRemota (merge nos servidores), join a cada rodada.
+6. Envia PedidoParaSair a todos e mostra o menu de resultado.
+
+Fluxo do SERVIDOR
+-----------------
+main -> start AceitadoraDeConexao -> espera DESATIVAR
+AceitadoraDeConexao -> accept -> start SupervisoraDeConexao -> join (1 cliente por vez)
+SupervisoraDeConexao -> atende as mensagens acima; ordenacao usa Coordenadora
+                        (as mesmas threads ordenadoras/misturadoras da atividade 1)
