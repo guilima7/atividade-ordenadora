@@ -22,7 +22,7 @@ public class Main {
 
             long tempoFimSequencial =  System.nanoTime();
 
-            long tempoExecucaoSequencial = tempoFimSequencial - tempoIncioSequencial;
+            double tempoSequencialMs = (tempoFimSequencial - tempoIncioSequencial) / 1_000_000.0;
 
             System.out.println("\nOrdenação sequencial concluída!");
 
@@ -51,14 +51,14 @@ public class Main {
 
             long tempoFimParalela = System.nanoTime();
 
-            long tempoExecucaoParalela = tempoFimParalela - tempoInicioParalela;
+            double tempoParaleloMs   = (tempoFimParalela - tempoInicioParalela) / 1_000_000.0;
 
             System.out.println("\nOrdenação paralela concluída!");
 
             Console.telaDeResultado(vetorEntrada,
                     resultado,
-                    tempoExecucaoSequencial,
-                    tempoExecucaoParalela);
+                    tempoSequencialMs,
+                    tempoParaleloMs);
 
         }
     }
